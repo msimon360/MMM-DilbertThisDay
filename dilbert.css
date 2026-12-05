@@ -29,6 +29,7 @@
 	filter: contrast(10) grayscale(1) invert(1);
 }
 
+.dilbert-title,
 .dilbert-date {
 	margin-top: 6px;
 	text-align: center;

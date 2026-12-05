@@ -3,7 +3,10 @@ Module.register("MMM-DilbertThisDay", {
 	defaults: {
 		updateInterval: 36000000, // 10 hours
 		scale: 100, // image width in percent
-		showDate: true
+		showDate: true,
+		showTitle: true,
+		yearOffset: 32, // this calendar day, 32 years ago (Dec 5 → 1994-12-05)
+		startYear: null // if set, use this year instead of yearOffset
 	},
 
 	start: function() {
@@ -19,11 +22,14 @@ Module.register("MMM-DilbertThisDay", {
 		Log.info("Starting module: " + this.name);
 		Log.info("DilbertThisDay updateInterval=" + this.config.updateInterval +
 			" scale=" + this.config.scale +
-			" showDate=" + this.config.showDate);
+			" showDate=" + this.config.showDate +
+			" yearOffset=" + this.config.yearOffset +
+			" startYear=" + this.config.startYear);
 
 		this.dailyComic = "";
 		this.comicDate = "";
 		this.displayDate = "";
+		this.comicTitle = "";
 		this.failed = false;
 		this.reportedErrorFor = "";
 
@@ -60,6 +66,7 @@ Module.register("MMM-DilbertThisDay", {
 			this.dailyComic = "";
 			this.comicDate = "";
 			this.displayDate = "";
+			this.comicTitle = "";
 			this.failed = true;
 			this.updateDom(1000);
 			return;
@@ -68,6 +75,7 @@ Module.register("MMM-DilbertThisDay", {
 		this.dailyComic = payload.img;
 		this.comicDate = payload.date || "";
 		this.displayDate = payload.displayDate || "";
+		this.comicTitle = payload.title || "";
 		this.updateDom(1000);
 	},
 
@@ -92,7 +100,7 @@ Module.register("MMM-DilbertThisDay", {
 		var self = this;
 		img.id = "dilbert-content";
 		img.src = src;
-		img.alt = this.displayDate || "Dilbert";
+		img.alt = this.comicTitle || this.displayDate || "Dilbert";
 		img.classList.add("dilbert-image");
 		img.style.width = this.config.scale + "%";
 		img.onload = function() {
@@ -113,6 +121,13 @@ Module.register("MMM-DilbertThisDay", {
 			});
 		};
 		comicWrapper.appendChild(img);
+
+		if (this.config.showTitle !== false && this.comicTitle) {
+			var titleEl = document.createElement("div");
+			titleEl.className = "dilbert-title";
+			titleEl.textContent = this.comicTitle;
+			comicWrapper.appendChild(titleEl);
+		}
 
 		if (this.config.showDate !== false && this.displayDate) {
 			var caption = document.createElement("div");
