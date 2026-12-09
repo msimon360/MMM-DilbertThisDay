@@ -5,8 +5,9 @@ Module.register("MMM-DilbertThisDay", {
 		scale: 100, // image width in percent
 		showDate: true,
 		showTitle: true,
-		yearOffset: 32, // this calendar day, 32 years ago (Dec 5 → 1994-12-05)
-		startYear: null // if set, use this year instead of yearOffset
+		yearOffset: 32, // this calendar day, 32 years ago
+		startYear: null, // if set, use this year instead of yearOffset
+		preferColor: true // Sunday color strips first; weekdays if none load
 	},
 
 	start: function() {
@@ -24,12 +25,14 @@ Module.register("MMM-DilbertThisDay", {
 			" scale=" + this.config.scale +
 			" showDate=" + this.config.showDate +
 			" yearOffset=" + this.config.yearOffset +
-			" startYear=" + this.config.startYear);
+			" startYear=" + this.config.startYear +
+			" preferColor=" + this.config.preferColor);
 
 		this.dailyComic = "";
 		this.comicDate = "";
 		this.displayDate = "";
 		this.comicTitle = "";
+		this.comicColor = false;
 		this.failed = false;
 		this.reportedErrorFor = "";
 
@@ -67,6 +70,7 @@ Module.register("MMM-DilbertThisDay", {
 			this.comicDate = "";
 			this.displayDate = "";
 			this.comicTitle = "";
+			this.comicColor = false;
 			this.failed = true;
 			this.updateDom(1000);
 			return;
@@ -76,6 +80,7 @@ Module.register("MMM-DilbertThisDay", {
 		this.comicDate = payload.date || "";
 		this.displayDate = payload.displayDate || "";
 		this.comicTitle = payload.title || "";
+		this.comicColor = payload.color === true;
 		this.updateDom(1000);
 	},
 
@@ -102,6 +107,7 @@ Module.register("MMM-DilbertThisDay", {
 		img.src = src;
 		img.alt = this.comicTitle || this.displayDate || "Dilbert";
 		img.classList.add("dilbert-image");
+		img.classList.add(this.comicColor ? "dilbert-color" : "dilbert-bw");
 		img.style.width = this.config.scale + "%";
 		img.onload = function() {
 			Log.info("DilbertThisDay: image loaded OK -> " + src);
