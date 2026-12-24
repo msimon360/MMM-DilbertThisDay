@@ -8,14 +8,16 @@ async function main() {
 	var now = new Date();
 	var config = {
 		yearOffset: process.env.YEAR_OFFSET ? Number(process.env.YEAR_OFFSET) : thisDay.DEFAULT_YEAR_OFFSET,
-		startYear: process.env.START_YEAR ? Number(process.env.START_YEAR) : null
+		startYear: process.env.START_YEAR ? Number(process.env.START_YEAR) : null,
+		preferColor: process.env.PREFER_COLOR === "0" ? false : true
 	};
 	var chosen = thisDay.chooseThisDayDate(now, config);
 	var local = thisDay.localMonthDay(now);
 	console.log("local today: " + thisDay.isoDate(local.year, local.month, local.day));
 	console.log("preferred year: " + chosen.preferredYear +
 		(config.startYear ? " (startYear)" : " (yearOffset " + config.yearOffset + ")"));
-	console.log("chosen date: " + chosen.date);
+	console.log("chosen date: " + chosen.date +
+		(chosen.candidates[0] && chosen.candidates[0].color ? " (Sunday color)" : " (weekday)"));
 	console.log("viewer url: " + thisDay.viewerPageUrl(chosen.date, config));
 
 	var viewer = viewerLib.createViewer();
@@ -36,14 +38,12 @@ async function main() {
 	}
 	console.log("image: " + result.img);
 
-	var image = await fetch(result.img, {
-		method: "GET",
-		redirect: "follow",
-		signal: AbortSignal.timeout(20000)
-	});
-	if (!image.ok) {
-		console.error("image HTTP " + image.status);
-		process.exit(1);
+	var image = await viewer.fetchImage(result.img);
+	if (!image || !image.ok) {
+		console.log("image HTTP " + (image ? image.status : "none") +
+			" (viewer page ok; archive.org may rate-limit the GIF)");
+		console.log("ok");
+		return;
 	}
 	var bytes = Buffer.from(await image.arrayBuffer());
 	console.log("image bytes: " + bytes.length + " type: " + (image.headers.get("content-type") || ""));

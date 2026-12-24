@@ -53,7 +53,44 @@ test("falls back to og:image when the comic img tag is absent", function() {
 	assert.equal(parsed.missing, false);
 });
 
-test("selectComic skips a missing preferred year and keeps this month/day", async function() {
+test("selectComic tries a Sunday color strip first", async function() {
+	var requested = [];
+	var pages = {
+		"https://dilbert-viewer.herokuapp.com/1993-12-05": {
+			status: 200,
+			body: load("comic-1994-04-24.html").replace(/1994-04-24/g, "1993-12-05")
+		}
+	};
+	var viewer = viewerLib.createViewer({
+		fetch: async function(url) {
+			requested.push(url);
+			var page = pages[url];
+			if (!page) {
+				return {
+					ok: false,
+					status: 500,
+					text: async function() {
+						return load("error-2023-12-05.html");
+					}
+				};
+			}
+			return {
+				ok: true,
+				status: 200,
+				text: async function() {
+					return page.body;
+				}
+			};
+		}
+	});
+	var result = await viewer.selectComic(new Date(2026, 11, 5), { yearOffset: 32 });
+	assert.equal(requested[0], "https://dilbert-viewer.herokuapp.com/1993-12-05");
+	assert.equal(result.date, "1993-12-05");
+	assert.equal(result.color, true);
+	assert.ok(result.img);
+});
+
+test("selectComic skips a missing preferred year when preferColor is false", async function() {
 	var pages = {
 		"https://dilbert-viewer.herokuapp.com/1994-12-05": {
 			status: 500,
@@ -85,7 +122,10 @@ test("selectComic skips a missing preferred year and keeps this month/day", asyn
 			};
 		}
 	});
-	var result = await viewer.selectComic(new Date(2026, 11, 5), { yearOffset: 32 });
+	var result = await viewer.selectComic(new Date(2026, 11, 5), {
+		yearOffset: 32,
+		preferColor: false
+	});
 	assert.equal(result.date, "1993-12-05");
 	assert.ok(result.img);
 	assert.ok(result.skipped.some(function(item) {

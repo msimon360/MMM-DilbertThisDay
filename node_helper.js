@@ -17,7 +17,8 @@ function comicPayload(result) {
 		img: result.img,
 		date: result.date,
 		displayDate: result.displayDate,
-		title: result.title || ""
+		title: result.title || "",
+		color: result.color === true
 	};
 }
 
@@ -129,7 +130,8 @@ if (NodeHelper) {
 				date: result.date,
 				displayDate: result.displayDate,
 				title: result.title || "",
-				year: result.year
+				year: result.year,
+				color: result.color === true
 			};
 			console.log("DilbertThisDay -> " + result.date + " -> " + result.img);
 			this.sendSocketNotification("COMIC", comicPayload(result));
@@ -141,6 +143,7 @@ module.exports.createViewer = viewerLib.createViewer;
 module.exports.parseViewerPage = viewerLib.parseViewerPage;
 module.exports.chooseThisDayDate = thisDay.chooseThisDayDate;
 module.exports.candidateDates = thisDay.candidateDates;
+module.exports.isColorStrip = thisDay.isColorStrip;
 module.exports.resolvePreferredYear = thisDay.resolvePreferredYear;
 module.exports.normalizeInterval = thisDay.normalizeInterval;
 module.exports.localMonthDay = thisDay.localMonthDay;

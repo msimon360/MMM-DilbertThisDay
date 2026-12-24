@@ -25,6 +25,10 @@
 .dilbert-image {
 	display: inline-block;
 	height: auto;
+}
+
+/* Weekday strips are black and white; invert them for a dark mirror. */
+.dilbert-image.dilbert-bw {
 	-webkit-filter: contrast(10) grayscale(1) invert(1);
 	filter: contrast(10) grayscale(1) invert(1);
 }
